@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Questionnaire — Mariam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Dancing+Script:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#2B2560;
+    --indigo:#4B3F9E;
+    --violet:#7C4DFF;
+    --lav-bg:#F5F3FC;
+    --card:#FFFFFF;
+    --line:#E3DEF7;
+    --green:#3FAE6B;
+    --red:#E0567C;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    font-family:'Poppins',sans-serif;
+    background:
+      radial-gradient(circle at 15% 0%, #453094 0%, transparent 45%),
+      radial-gradient(circle at 100% 30%, #a72ab3 0%, transparent 40%),
+      var(--lav-bg);
+    color:var(--ink);
+    min-height:100vh;
+  }
+
+  nav{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:22px 6%;
+    background:rgba(255,255,255,0.75);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+    position:sticky;top:0;z-index:10;
+  }
+  .logo{font-family:'Dancing Script',cursive;font-size:1.8rem;font-weight:700;color:var(--violet);}
+  .nav-links{display:flex;gap:34px;list-style:none;font-weight:600;font-size:0.95rem;}
+  .nav-links a{text-decoration:none;color:var(--ink);opacity:0.75;transition:opacity .25s,color .25s;padding-bottom:4px;border-bottom:2px solid transparent;}
+  .nav-links a:hover{opacity:1;}
+  .nav-links a.active{opacity:1;color:var(--indigo);border-bottom:2px solid var(--violet);}
+
+  .hero{text-align:center;padding:64px 6% 10px;}
+  .eyebrow{letter-spacing:3px;text-transform:uppercase;font-size:0.75rem;font-weight:700;color:var(--violet);opacity:0.85;}
+  .hero h1{font-size:clamp(2rem,5vw,3.1rem);font-weight:800;color:var(--indigo);margin:10px 0 6px;}
+  .hero p{color:#5a5390;font-size:1rem;max-width:520px;margin:0 auto;}
+
+  .wrap{max-width:700px;margin:40px auto 100px;padding:0 5%;}
+
+  /* CATEGORY PICKER */
+  .categories{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+    gap:14px;
+    margin-bottom:10px;
+  }
+  .cat-btn{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:20px 10px;
+    text-align:center;
+    cursor:pointer;
+    transition:transform .2s, box-shadow .2s, border-color .2s;
+    font-weight:600;
+    font-size:0.9rem;
+  }
+  .cat-btn .emoji{font-size:1.8rem;display:block;margin-bottom:8px;}
+  .cat-btn:hover{transform:translateY(-4px);box-shadow:0 16px 30px -18px rgba(75,63,158,0.4);border-color:var(--violet);}
+  .cat-btn.active{background:linear-gradient(135deg,var(--violet),var(--indigo));color:#fff;border-color:transparent;}
+
+  /* QUIZ CARD */
+  .quiz-card{
+    background:var(--card);
+    border-radius:18px;
+    border:1px solid var(--line);
+    box-shadow:0 30px 60px -25px rgba(75,63,158,0.25);
+    padding:40px 34px;
+    margin-top:28px;
+    display:none;
+  }
+  .quiz-card.show{display:block;animation:rise .5s ease-out;}
+  @keyframes rise{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+
+  .progress-track{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:26px;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--violet),var(--indigo));width:0%;transition:width .4s ease;}
+
+  .q-label{font-size:0.78rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--violet);font-weight:700;margin-bottom:8px;}
+  .q-text{font-size:1.25rem;font-weight:700;color:var(--indigo);margin-bottom:22px;line-height:1.4;}
+
+  .choices{display:flex;flex-direction:column;gap:12px;margin-bottom:8px;}
+  .choice{
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    padding:14px 18px;
+    cursor:pointer;
+    font-size:0.95rem;
+    transition:border-color .2s, background .2s;
+  }
+  .choice:hover{border-color:var(--violet);background:#F8F6FF;}
+  .choice.selected{border-color:var(--violet);background:#EFEAFF;font-weight:600;}
+  .choice.correct{border-color:var(--green);background:#EAFBF1;color:#1f7a45;font-weight:600;}
+  .choice.incorrect{border-color:var(--red);background:#FDEDF2;color:#9c2c4d;font-weight:600;}
+
+  .free-text{
+    width:100%;
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    padding:14px 16px;
+    font-family:'Poppins',sans-serif;
+    font-size:0.95rem;
+    resize:vertical;
+    min-height:90px;
+  }
+  .free-text:focus{outline:none;border-color:var(--violet);}
+
+  .nav-btns{display:flex;justify-content:space-between;margin-top:28px;}
+  .btn{
+    border:none;
+    border-radius:30px;
+    padding:12px 26px;
+    font-family:'Poppins',sans-serif;
+    font-weight:600;
+    font-size:0.9rem;
+    cursor:pointer;
+    transition:opacity .2s, transform .2s;
+  }
+  .btn:disabled{opacity:0.35;cursor:not-allowed;}
+  .btn-prev{background:#fff;border:1.5px solid var(--line);color:var(--ink);}
+  .btn-next{background:linear-gradient(135deg,var(--violet),var(--indigo));color:#fff;}
+  .btn:not(:disabled):hover{transform:translateY(-2px);}
+
+  /* SUMMARY */
+  .summary h2{color:var(--indigo);font-size:1.5rem;margin-bottom:6px;}
+  .summary .score{font-family:'Dancing Script',cursive;font-size:2.2rem;color:var(--violet);margin:6px 0 20px;}
+  .summary-item{border-bottom:1px dashed var(--line);padding:14px 0;}
+  .summary-item .sq{font-weight:700;color:var(--indigo);font-size:0.92rem;margin-bottom:4px;}
+  .summary-item .sa{color:#4a437e;font-size:0.92rem;}
+  .restart{margin-top:26px;}
+
+  @media(max-width:600px){
+    .quiz-card{padding:28px 22px;}
+    .nav-links{gap:16px;font-size:0.8rem;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Mariam</div>
+  <ul class="nav-links">
+    <li><a href="index.html">Accueil</a></li>
+    <li><a href="contrat.html">Contrat</a></li>
+    <li><a href="questions.html" class="active">Questions</a></li>
+    <li><a href="bibliotheque.html">Histoires</a></li>
+    <li><a href="jeux.html">Jeux</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <div class="eyebrow">questions de jeux</div>
+  <h1>Le petit questionnaire</h1>
+  <p>Choisis une catégorie et réponds à quelques questions — drôles, amoureuses, amicales, sur la vie ou la culture générale.</p>
+</section>
+
+<div class="wrap">
+  <div class="categories" id="categories"></div>
+  <div class="quiz-card" id="quizCard">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div id="quizContent"></div>
+  </div>
+</div>
+
+<script>
+const CATEGORIES = {
+  drole: {
+    label: "Drôle",
+    emoji: "😄",
+    questions: [
+      { type:"text", q:"Si tu étais un emoji, lequel serais-tu et pourquoi ?" },
+      { type:"text", q:"Quel est le truc le plus bizarre que tu aies fait a un pote ?" },
+      { type:"choice", q:"Super-pouvoir : voler ou lire dans les pensées ?", options:["Voler","Lire les pensées"] },
+      { type:"text", q:"Si tu devais avoir un animal de compagnie improbable, lequel ?" },
+      { type:"text", q:"Quelle chanson te fait danser même quand t'es fatiguée ?" },
+      { type:"text", q:"Quel plat n'arrives-tu jamais à réussir en cuisine ?" },
+      { type:"text", q:"Si tu devais parler avec un accent toute ta vie, lequel choisirais-tu ?" },
+      { type:"text", q:"Quelle est la chose la plus folle que tu aies faite pour faire rire quelqu'un ?" },
+      { type:"text", q:"Un souvenir gênant que tu peux enfin raconter en rigolant ?" }
+    ]
+  },
+  amoureux: {
+    label: "Amoureux",
+    emoji: "💜",
+    questions: [
+      { type:"text", q:"Quel a été ton moment préféré avec moi jusqu'à présent ?" },
+      { type:"choice", q:"Sur 5, comment tu décrirais notre alchimie ?", options:["1","2","3","4","5"] },
+      { type:"text", q:"Qu'est-ce qui te fait sourire en pensant à moi ?" },
+      { type:"text", q:"Un endroit où tu rêves que vous alliez ensemble ?" },
+      { type:"text", q:"Ta définition de l'amour, en une phrase ?" },
+      { type:"text", q:"Quel geste simple te fait sentir aimée ?" },
+      { type:"text", q:"Comment tu imagines votre dixième anniversaire ensemble ?" },
+      { type:"text", q:"Un trait de caractère de qui te fait craquer ?" },
+      { type:"text", q:"Quelle folie peux-tu faire pour moi ?" }
+    ]
+  },
+  amicale: {
+    label: "Amicale",
+    emoji: "🤝",
+    questions: [
+      { type:"choice", q:"Qui est l'amour de ta vie ?", options:["andres(tu na pas le choix bb🤣)","andres👌😁","andres😁","andres😊"] },
+      { type:"text", q:"Que fais-tu pour te détendre entre amis ?" },
+      { type:"text", q:"Ton meilleur souvenir avec tes amis ?" },
+      { type:"text", q:"Un(e) ami(e) qui t'a particulièrement marquée et pourquoi ?" },
+      { type:"text", q:"Comment tu montres ton amitié aux gens que tu aimes ?" },
+      { type:"text", q:"Le meilleur conseil qu'une amie t'ait donné ?" }
+    ]
+  },
+  vie: {
+    label: "La vie",
+    emoji: "🌱",
+    questions: [
+      { type:"text", q:"Quel est ton plus grand rêve ?" },
+      { type:"text", q:"Qu'est-ce que tu voudrais apprendre cette année ?" },
+      { type:"text", q:"Ta plus grande qualité, selon toi ?" },
+      { type:"text", q:"Un conseil que tu donnerais à ton toi plus jeune ?" },
+      { type:"text", q:"Un livre ou un film qui a changé ta façon de voir les choses ?" },
+      { type:"text", q:"Où te vois-tu dans 5 ans ?" },
+      { type:"text", q:"combien d'enfants ferais-tu ?" }
+    ]
+  },
+  culture: {
+    label: "Culture G.",
+    emoji: "📚",
+    questions: [
+      { type:"choice", q:"Quelle est la capitale politique de la Côte d'Ivoire ?", options:["Abidjan","Yamoussoukro","Bouaké"], correct:"Yamoussoukro" },
+      { type:"choice", q:"Combien y a-t-il de continents ?", options:["5","6","7"], correct:"7" },
+      { type:"choice", q:"Qui a peint la Joconde ?", options:["Léonard de Vinci","Picasso","Van Gogh"], correct:"Léonard de Vinci" },
+      { type:"choice", q:"Quel est le plus long fleuve du monde ?", options:["Le Nil","L'Amazone","Le Congo"], correct:"Le Nil" },
+      { type:"choice", q:"En quelle année la Côte d'Ivoire a-t-elle obtenu son indépendance ?", options:["1958","1960","1965"], correct:"1960" },
+      { type:"choice", q:"Quel est le symbole chimique de l'or ?", options:["Au","Ag","Al"], correct:"Au" },
+      { type:"choice", q:"Quelle est la plus petite planète du système solaire ?", options:["Mars","Mercure","Vénus"], correct:"Mercure" },
+      { type:"choice", q:"En quelle année le mur de Berlin est-il tombé ?", options:["1985","1989","1991"], correct:"1989" },
+      { type:"choice", q:"Qui a écrit le roman \"Les Misérables\" ?", options:["Alexandre Dumas","Victor Hugo","Émile Zola"], correct:"Victor Hugo" },
+      { type:"choice", q:"Combien d'os compte le squelette d'un adulte ?", options:["186","206","226"], correct:"206" },
+      { type:"choice", q:"Quelle est la monnaie officielle du Japon ?", options:["Le won","Le yuan","Le yen"], correct:"Le yen" }
+    ]
+  }
+};
+
+const catContainer = document.getElementById('categories');
+const quizCard = document.getElementById('quizCard');
+const quizContent = document.getElementById('quizContent');
+const progressFill = document.getElementById('progressFill');
+
+// 👉 Remplace ceci par ton propre endpoint Formspree (voir instructions)
+const FORMSPREE_ENDPOINT = "https://formspree.io/f/xdaqdvqd";
+
+let currentCat = null;
+let currentIndex = 0;
+let answers = [];
+let score = 0;
+let scoreTotal = 0;
+
+Object.keys(CATEGORIES).forEach(key => {
+  const cat = CATEGORIES[key];
+  const btn = document.createElement('div');
+  btn.className = 'cat-btn';
+  btn.innerHTML = `<span class="emoji">${cat.emoji}</span>${cat.label}`;
+  btn.addEventListener('click', () => startQuiz(key));
+  btn.dataset.key = key;
+  catContainer.appendChild(btn);
+});
+
+function startQuiz(key){
+  currentCat = key;
+  currentIndex = 0;
+  answers = [];
+  score = 0;
+  scoreTotal = 0;
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.toggle('active', b.dataset.key === key));
+  quizCard.classList.add('show');
+  renderQuestion();
+  quizCard.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function renderQuestion(){
+  const cat = CATEGORIES[currentCat];
+  const total = cat.questions.length;
+  progressFill.style.width = `${(currentIndex/total)*100}%`;
+
+  if(currentIndex >= total){
+    renderSummary();
+    return;
+  }
+
+  const item = cat.questions[currentIndex];
+  const savedAnswer = answers[currentIndex];
+
+  let bodyHtml = `
+    <div class="q-label">${cat.label} — Question ${currentIndex+1}/${total}</div>
+    <div class="q-text">${item.q}</div>
+  `;
+
+  if(item.type === 'choice'){
+    bodyHtml += `<div class="choices">`;
+    item.options.forEach(opt => {
+      let cls = 'choice';
+      if(savedAnswer !== undefined && savedAnswer === opt) cls += ' selected';
+      bodyHtml += `<div class="${cls}" data-opt="${opt}">${opt}</div>`;
+    });
+    bodyHtml += `</div>`;
+  } else {
+    bodyHtml += `<textarea class="free-text" placeholder="Écris ta réponse ici...">${savedAnswer || ''}</textarea>`;
+  }
+
+  bodyHtml += `
+    <div class="nav-btns">
+      <button class="btn btn-prev" id="prevBtn" ${currentIndex===0?'disabled':''}>Précédent</button>
+      <button class="btn btn-next" id="nextBtn">${currentIndex===total-1?'Voir le résumé':'Suivant'}</button>
+    </div>
+  `;
+
+  quizContent.innerHTML = bodyHtml;
+
+  if(item.type === 'choice'){
+    document.querySelectorAll('.choice').forEach(el => {
+      el.addEventListener('click', () => {
+        document.querySelectorAll('.choice').forEach(c => c.classList.remove('selected'));
+        el.classList.add('selected');
+        answers[currentIndex] = el.dataset.opt;
+      });
+    });
+  }
+
+  document.getElementById('prevBtn').addEventListener('click', () => {
+    saveCurrentAnswer(item);
+    currentIndex--;
+    renderQuestion();
+  });
+  document.getElementById('nextBtn').addEventListener('click', () => {
+    saveCurrentAnswer(item);
+    currentIndex++;
+    renderQuestion();
+  });
+}
+
+function saveCurrentAnswer(item){
+  if(item.type === 'text'){
+    const ta = document.querySelector('.free-text');
+    if(ta) answers[currentIndex] = ta.value.trim();
+  }
+}
+
+function renderSummary(){
+  const cat = CATEGORIES[currentCat];
+  progressFill.style.width = `100%`;
+
+  let scoreHtml = '';
+  if(cat.questions.some(q => q.correct)){
+    score = 0; scoreTotal = 0;
+    cat.questions.forEach((q, i) => {
+      if(q.correct){
+        scoreTotal++;
+        if(answers[i] === q.correct) score++;
+      }
+    });
+    scoreHtml = `<div class="score">${score} / ${scoreTotal} bonnes réponses</div>`;
+  }
+
+  let itemsHtml = '';
+  cat.questions.forEach((q, i) => {
+    const given = answers[i] || '(pas de réponse)';
+    itemsHtml += `
+      <div class="summary-item">
+        <div class="sq">${q.q}</div>
+        <div class="sa">${given}${q.correct ? (given===q.correct ? ' ✅' : ` ❌ (réponse : ${q.correct})`) : ''}</div>
+      </div>
+    `;
+  });
+
+  quizContent.innerHTML = `
+    <div class="summary">
+      <div class="q-label">${cat.label} — Résumé</div>
+      <h2>Merci pour tes réponses 💜</h2>
+      ${scoreHtml}
+      ${itemsHtml}
+      <div id="sendStatus" style="margin-top:18px;font-size:0.88rem;color:#5a5390;"></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;">
+        <button class="btn btn-next" id="sendBtn">Envoyer mes réponses</button>
+        <button class="btn btn-prev restart" id="restartBtn">Recommencer cette catégorie</button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('restartBtn').addEventListener('click', () => startQuiz(currentCat));
+  document.getElementById('sendBtn').addEventListener('click', () => sendAnswers(cat));
+}
+
+async function sendAnswers(cat){
+  const statusEl = document.getElementById('sendStatus');
+  const sendBtn = document.getElementById('sendBtn');
+
+  if(FORMSPREE_ENDPOINT.includes('VOTRE_ID_ICI')){
+    statusEl.textContent = "⚠️ L'envoi n'est pas encore configuré (voir les instructions de mise en place).";
+    statusEl.style.color = '#9c2c4d';
+    return;
+  }
+
+  const payload = {
+    categorie: cat.label,
+    date: new Date().toLocaleString('fr-FR')
+  };
+  cat.questions.forEach((q, i) => {
+    payload[`Q${i+1} - ${q.q}`] = answers[i] || '(pas de réponse)';
+  });
+
+  sendBtn.disabled = true;
+  statusEl.textContent = "Envoi en cours...";
+  statusEl.style.color = '#5a5390';
+
+  try{
+    const res = await fetch(FORMSPREE_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if(res.ok){
+      statusEl.textContent = "✅ Réponses envoyées avec succès !";
+      statusEl.style.color = '#1f7a45';
+    } else {
+      statusEl.textContent = "❌ L'envoi a échoué, réessaie dans un instant.";
+      statusEl.style.color = '#9c2c4d';
+      sendBtn.disabled = false;
+    }
+  } catch(err){
+    statusEl.textContent = "❌ Problème de connexion, réessaie.";
+    statusEl.style.color = '#9c2c4d';
+    sendBtn.disabled = false;
+  }
+}
+</script>
+
+</body>
+</html>

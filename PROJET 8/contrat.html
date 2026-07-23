@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contrat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Dancing+Script:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#2B2560;
+    --indigo:#4B3F9E;
+    --violet:#7C4DFF;
+    --lav-bg:#F5F3FC;
+    --card:#FFFFFF;
+    --line:#E3DEF7;
+    --gold:#C9A24B;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    font-family:'Poppins',sans-serif;
+    background:
+      radial-gradient(circle at 15% 0%, #68197c 0%, transparent 45%),
+      radial-gradient(circle at 100% 30%, #E9E4FB 0%, transparent 40%),
+      var(--lav-bg);
+    color:var(--ink);
+    min-height:100vh;
+  }
+
+  /* NAV */
+  nav{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:22px 6%;
+    background:rgba(255,255,255,0.75);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+    position:sticky;
+    top:0;
+    z-index:10;
+  }
+  .logo{
+    font-family:'Dancing Script',cursive;
+    font-size:1.8rem;
+    font-weight:700;
+    color:var(--violet);
+  }
+  .nav-links{
+    display:flex;
+    gap:34px;
+    list-style:none;
+    font-weight:600;
+    font-size:0.95rem;
+  }
+  .nav-links a{
+    text-decoration:none;
+    color:var(--ink);
+    opacity:0.75;
+    transition:opacity .25s, color .25s;
+    padding-bottom:4px;
+    border-bottom:2px solid transparent;
+  }
+  .nav-links a:hover{opacity:1;}
+  .nav-links a.active{
+    opacity:1;
+    color:var(--indigo);
+    border-bottom:2px solid var(--violet);
+  }
+
+  /* HERO */
+  .hero{
+    text-align:center;
+    padding:70px 6% 20px;
+  }
+  .eyebrow{
+    letter-spacing:3px;
+    text-transform:uppercase;
+    font-size:0.75rem;
+    font-weight:700;
+    color:var(--violet);
+    opacity:0.85;
+  }
+  .hero h1{
+    font-size:clamp(2.2rem,5vw,3.4rem);
+    font-weight:800;
+    color:var(--indigo);
+    margin:10px 0 6px;
+  }
+  .hero .names{
+    font-family:'Dancing Script',cursive;
+    font-size:clamp(1.6rem,4vw,2.3rem);
+    color:var(--violet);
+    font-weight:700;
+  }
+
+  /* CONTRACT CARD */
+  .contract-wrap{
+    max-width:780px;
+    margin:40px auto 90px;
+    padding:0 5%;
+  }
+  .contract{
+    background:var(--card);
+    border-radius:18px;
+    border:1px solid var(--line);
+    box-shadow:0 30px 60px -25px rgba(75,63,158,0.25);
+    padding:50px 45px;
+    position:relative;
+    overflow:hidden;
+    opacity:0;
+    transform:translateY(24px);
+    animation:rise .8s ease-out forwards .15s;
+  }
+  .contract::before{
+    content:"";
+    position:absolute;
+    top:0;left:0;right:0;
+    height:6px;
+    background:linear-gradient(90deg,var(--violet),var(--indigo));
+  }
+  @keyframes rise{to{opacity:1;transform:translateY(0);}}
+
+  .preamble{
+    font-size:1rem;
+    line-height:1.75;
+    color:#4a437e;
+    margin-bottom:34px;
+    padding-bottom:28px;
+    border-bottom:1px dashed var(--line);
+  }
+  .preamble strong{color:var(--indigo);}
+
+  .article{
+    display:flex;
+    gap:18px;
+    margin-bottom:26px;
+  }
+  .article-num{
+    font-family:'Dancing Script',cursive;
+    font-size:1.9rem;
+    font-weight:700;
+    color:var(--violet);
+    min-width:46px;
+    line-height:1;
+  }
+  .article-body h3{
+    font-size:1.05rem;
+    color:var(--indigo);
+    margin-bottom:4px;
+    font-weight:700;
+  }
+  .article-body p{
+    font-size:0.93rem;
+    line-height:1.6;
+    color:#4a437e;
+  }
+
+  /* SIGNATURES */
+  .signatures{
+    margin-top:44px;
+    padding-top:34px;
+    border-top:1px dashed var(--line);
+    display:flex;
+    justify-content:space-between;
+    gap:24px;
+    flex-wrap:wrap;
+  }
+  .sig-block{flex:1;min-width:220px;text-align:center;}
+  .sig-name{
+    font-family:'Dancing Script',cursive;
+    font-size:2.1rem;
+    color:var(--ink);
+    border-bottom:2px solid var(--line);
+    padding-bottom:8px;
+    margin-bottom:6px;
+  }
+  .sig-label{
+    font-size:0.75rem;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    color:var(--violet);
+    font-weight:700;
+  }
+
+  .seal{
+    width:92px;height:92px;
+    margin:36px auto 0;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #8f6fff, var(--indigo));
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Dancing Script',cursive;
+    font-size:1.5rem;
+    color:#fff;
+    box-shadow:0 12px 24px -8px rgba(75,63,158,0.5);
+    border:3px solid #fff;
+  }
+
+  .footnote{
+    text-align:center;
+    font-size:0.8rem;
+    color:#8a83b8;
+    margin-top:26px;
+    font-style:italic;
+  }
+
+  @media(max-width:600px){
+    .contract{padding:34px 24px;}
+    .nav-links{gap:16px;font-size:0.82rem;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Mariam</div>
+  <ul class="nav-links">
+    <li><a href="index.html">Accueil</a></li>
+    <li><a href="contrat.html" class="active">Contrat</a></li>
+    <li><a href="question.html">Questions</a></li>
+    <li><a href="bibliotheque.html">Histoires</a></li>
+    
+    <li><a href="jeux.html">Jeux</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <div class="eyebrow">Un engagement écrit par moi <br> a prendre ou a laisser</div>
+  <h1>Contrat <hr color="blue" width="300 " ></h1>
+  <div class="names">Andres &amp; Mariam Marie-Grâce</div>
+</section>
+
+<div class="contract-wrap">
+  <div class="contract">
+    <p class="preamble">
+      Entre <strong>TOI</strong> et <strong>Moi</strong>, il est librement convenu, en pleine conscience et avec le cœur pour seul témoin, l'engagement suivant. Ce contrat ne lie aucune loi, si ce n'est celle de l'amour et du respect mutuel.
+    </p>
+
+    <div class="article">
+      <div class="article-num">01</div>
+      <div class="article-body">
+        <h3>Fidélité</h3>
+        <p>Je choisis de rester loyal(e) à toi, dans mes gestes comme dans mes pensées, aujourd'hui et chaque jour à venir.</p>
+      </div>
+    </div>
+
+    <div class="article">
+      <div class="article-num">02</div>
+      <div class="article-body">
+        <h3>Communication honnête</h3><p>(je sais que ont ne vas pas respecterce point🤣)</p>
+        <p>Je m'engage à te parler avec sincérité, même quand c'est difficile, plutôt que de laisser le silence s'installer entre nous. ont dois passer plus de temps ensemble comme ca ont pourraitecganger nos  douleurs</p>
+      </div>
+    </div>
+
+    <div class="article">
+      <div class="article-num">03</div>
+      <div class="article-body">
+        <h3>Soutien mutuel</h3>
+        <p>Je promets d'être ton premier soutien dans tes projets, tes rêves et tes moments de doute.</p>
+      </div>
+    </div>
+
+    <div class="article">
+      <div class="article-num">04</div>
+      <div class="article-body">
+        <h3>Respect</h3>
+        <p>Je m'engage à respecter qui tu es, ton rythme, tes choix et ton espace, sans jamais chercher à te changer.</p>
+      </div>
+    </div>
+
+    <div class="article">
+      <div class="article-num">05</div>
+      <div class="article-body">
+        <h3>Temps de qualité</h3>
+        <p>Je promets de faire une place pour toi dans mon temps, même quand la vie devient occupée.</p>
+      </div>
+    </div>
+
+    <div class="article">
+      <div class="article-num">06</div>
+      <div class="article-body">
+        <h3>Pardon</h3>
+        <p>Je m'engage à ne pas laisser les petites blessures s'accumuler, et à toujours chercher à réparer plutôt qu'à fuir.</p>
+      </div>
+    </div>
+
+    <div class="article">
+      <div class="article-num">07</div>
+      <div class="article-body">
+        <h3>Grandir ensemble</h3>
+        <p>Je choisis de construire avec toi, pas à pas, un amour qui apprend et grandit avec le temps. </p>
+      </div>
+    </div>
+
+    <div class="signatures">
+      <div class="sig-block">
+        <div class="sig-name">Andres</div>
+        <div class="sig-label">Signature</div>
+      </div>
+      <div class="sig-block">
+        <div class="sig-name">Mariam M-G.</div>
+        <div class="sig-label">Signature</div>
+      </div>
+    </div>
+
+    <div class="seal">A&amp;M</div>
+    <p class="footnote">Ce  contrat n'a aucune valeur légale — seulement celle du cœur.</p>
+  </div>
+</div>
+
+</body>
+</html>

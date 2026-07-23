@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jeux — Mariam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Dancing+Script:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#2B2560;
+    --indigo:#4B3F9E;
+    --violet:#7C4DFF;
+    --pink:#F06CA0;
+    --lav-bg:#F5F3FC;
+    --line:#E3DEF7;
+    --green:#3FAE6B;
+    --gold:#E0A73D;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    font-family:'Poppins',sans-serif;
+    background:
+      radial-gradient(circle at 15% 0%, #5840af 0%, transparent 45%),
+      radial-gradient(circle at 100% 30%, #b46d90 0%, transparent 40%),
+      var(--lav-bg);
+    color:var(--ink);
+    min-height:100vh;
+  }
+
+  nav{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:22px 6%;
+    background:rgba(255,255,255,0.75);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+    position:sticky;top:0;z-index:20;
+  }
+  .logo{font-family:'Dancing Script',cursive;font-size:1.8rem;font-weight:700;color:var(--violet);}
+  .nav-links{display:flex;gap:30px;list-style:none;font-weight:600;font-size:0.92rem;flex-wrap:wrap;}
+  .nav-links a{text-decoration:none;color:var(--ink);opacity:0.75;transition:opacity .25s,color .25s;padding-bottom:4px;border-bottom:2px solid transparent;}
+  .nav-links a:hover{opacity:1;}
+  .nav-links a.active{opacity:1;color:var(--indigo);border-bottom:2px solid var(--violet);}
+
+  .hero{text-align:center;padding:50px 6% 8px;}
+  .eyebrow{letter-spacing:3px;text-transform:uppercase;font-size:0.75rem;font-weight:700;color:var(--violet);opacity:0.85;}
+  .hero h1{font-size:clamp(2rem,5vw,3rem);font-weight:800;color:var(--indigo);margin:10px 0 6px;}
+  .hero p{color:#5a5390;font-size:0.98rem;max-width:480px;margin:0 auto;}
+
+  .panel-wrap{max-width:560px;margin:28px auto 100px;padding:0 5%;}
+
+  /* GAME SWITCHER */
+  .game-switcher{
+    display:flex;justify-content:center;gap:10px;margin-bottom:22px;flex-wrap:wrap;
+  }
+  .switch-btn{
+    background:#fff;border:1.5px solid var(--line);border-radius:30px;
+    padding:10px 18px;font-weight:600;font-size:0.85rem;cursor:pointer;
+    transition:all .2s;
+  }
+  .switch-btn.active{background:linear-gradient(135deg,var(--violet),var(--indigo));color:#fff;border-color:transparent;}
+  .switch-btn:hover:not(.active){border-color:var(--violet);}
+
+  .game-panel{display:none;}
+  .game-panel.active{display:block;animation:fadeIn .35s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+  /* SHARED STATS */
+  .stats{display:flex;justify-content:center;gap:12px;margin-bottom:16px;flex-wrap:wrap;}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 18px;text-align:center;min-width:88px;}
+  .stat .num{font-family:'Dancing Script',cursive;font-size:1.5rem;color:var(--violet);font-weight:700;line-height:1;}
+  .stat .lbl{font-size:0.68rem;letter-spacing:1px;text-transform:uppercase;color:#8a83b8;font-weight:700;margin-top:2px;}
+
+  .level-picker{display:flex;justify-content:center;gap:10px;margin-bottom:18px;flex-wrap:wrap;}
+  .level-btn{
+    background:#fff;border:1.5px solid var(--line);border-radius:30px;
+    padding:9px 20px;font-weight:600;font-size:0.85rem;cursor:pointer;
+    transition:all .2s;
+  }
+  .level-btn.active{background:linear-gradient(135deg,var(--violet),var(--indigo));color:#fff;border-color:transparent;}
+  .level-btn:hover:not(.active){border-color:var(--violet);}
+
+  /* MEMORY GAME */
+  .mem-board{display:grid;gap:12px;justify-content:center;margin:0 auto;}
+  .mem-card{aspect-ratio:1/1;border-radius:14px;cursor:pointer;position:relative;perspective:600px;}
+  .mem-card-inner{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.4,.2,.2,1);}
+  .mem-card.flipped .mem-card-inner,
+  .mem-card.matched .mem-card-inner{transform:rotateY(180deg);}
+  .mem-face{position:absolute;inset:0;border-radius:14px;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;font-size:1.8rem;}
+  .mem-back{background:linear-gradient(135deg,var(--violet),var(--indigo));box-shadow:0 10px 20px -10px rgba(75,63,158,0.5);}
+  .mem-back::after{content:"💜";opacity:0.9;}
+  .mem-front{background:#fff;border:2px solid var(--line);transform:rotateY(180deg);}
+  .mem-card.matched .mem-front{border-color:#3FAE6B;background:#EAFBF1;}
+  .mem-card:not(.flipped):not(.matched):hover .mem-card-inner{transform:scale(1.04);}
+
+  /* HEARTS GAME */
+  .ht-frame{position:relative;width:100%;height:440px;background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 30px 60px -25px rgba(75,63,158,0.25);}
+  .ht-falling{position:absolute;top:-40px;font-size:2rem;cursor:pointer;user-select:none;transition:transform .15s;line-height:1;}
+  .ht-falling:hover{transform:scale(1.15);}
+  .ht-pop{position:absolute;font-size:1.4rem;color:var(--green);font-weight:700;pointer-events:none;animation:floatUp .6s ease-out forwards;}
+  @keyframes floatUp{from{opacity:1;transform:translateY(0);}to{opacity:0;transform:translateY(-30px);}}
+  .ht-legend{display:flex;justify-content:center;gap:22px;margin-top:16px;font-size:0.82rem;color:#5a5390;flex-wrap:wrap;}
+  .ht-legend span{font-size:1.1rem;margin-right:5px;}
+
+  /* PUZZLE GAME */
+  .combo-banner{text-align:center;font-family:'Dancing Script',cursive;font-size:1.5rem;color:var(--gold);height:26px;margin-bottom:6px;opacity:0;transition:opacity .3s;}
+  .combo-banner.show{opacity:1;}
+  .pz-frame{position:relative;background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 30px 60px -25px rgba(75,63,158,0.25);}
+  .pz-grid{display:grid;grid-template-columns:repeat(8, 1fr);gap:5px;}
+  .pz-tile{aspect-ratio:1/1;border-radius:10px;background:#F8F6FF;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:1.3rem;cursor:pointer;transition:transform .15s, box-shadow .15s, opacity .25s;user-select:none;}
+  .pz-tile.selected{border-color:var(--violet);box-shadow:0 0 0 3px rgba(124,77,255,0.25);transform:scale(1.08);}
+  .pz-tile.pop{transform:scale(0);opacity:0;}
+  .pz-tile:active{transform:scale(0.94);}
+  .pz-legend{text-align:center;margin-top:14px;font-size:0.82rem;color:#5a5390;}
+
+  /* SHARED OVERLAYS */
+  .start-screen, .over-screen{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:rgba(255,255,255,0.97);text-align:center;padding:20px;border-radius:20px;z-index:5;
+  }
+  .start-screen h2, .over-screen h2{font-family:'Dancing Script',cursive;font-size:2rem;color:var(--violet);margin-bottom:10px;}
+  .start-screen p, .over-screen p{color:#5a5390;font-size:0.9rem;max-width:320px;margin-bottom:20px;line-height:1.5;}
+  .btn{
+    border:none;border-radius:30px;padding:12px 28px;
+    background:linear-gradient(135deg,var(--violet),var(--indigo));
+    color:#fff;font-weight:600;font-family:'Poppins',sans-serif;cursor:pointer;font-size:0.9rem;transition:transform .2s;
+  }
+  .btn:hover{transform:translateY(-2px);}
+
+  @media(max-width:480px){
+    .nav-links{gap:14px;font-size:0.78rem;}
+    .pz-tile, .mem-face{font-size:1.05rem;}
+    .ht-frame{height:400px;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Mariam</div>
+  <ul class="nav-links">
+    <li><a href="index.html">Accueil</a></li>
+    <li><a href="contrat.html">Contrat</a></li>
+    <li><a href="question.html">Questions</a></li>
+    <li><a href="bibliotheque.html">Histoires</a></li>
+    <li><a href="jeux.html" class="active">Jeux</a></li>
+    
+    
+  </ul>
+</nav>
+
+<section class="hero">
+  <div class="eyebrow">Petite pause jeu</div>
+  <h1>Le coin jeux 🎮</h1>
+  <p>Trois petits jeux pour se détendre — choisis celui qui te tente Mc😊.</p>
+</section>
+
+<div class="panel-wrap">
+  <div class="game-switcher">
+    <button class="switch-btn active" data-game="memory">🧠 Mémoire</button>
+    <button class="switch-btn" data-game="hearts">💕 Attrape les cœurs</button>
+    <button class="switch-btn" data-game="puzzle">🍬 Puzzle sucré</button>
+  </div>
+
+  <!-- ================= MEMORY GAME ================= -->
+  <div class="game-panel active" id="panel-memory">
+    <div class="level-picker">
+      <button class="level-btn" data-size="4">Facile (4×4)</button>
+      <button class="level-btn" data-size="6">Moyen (4×6)</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num" id="mem-movesStat">0</div><div class="lbl">Coups</div></div>
+      <div class="stat"><div class="num" id="mem-timeStat">00:00</div><div class="lbl">Temps</div></div>
+      <div class="stat"><div class="num" id="mem-pairsStat">0/0</div><div class="lbl">Paires</div></div>
+    </div>
+    <div class="mem-board" id="mem-board"></div>
+
+    <div class="over-screen" id="mem-overlay" style="display:none;position:fixed;inset:0;background:rgba(43,37,96,0.55);border-radius:0;z-index:50;">
+      <div style="background:#fff;border-radius:20px;padding:40px 34px;text-align:center;max-width:360px;box-shadow:0 40px 80px -20px rgba(43,37,96,0.5);">
+        <div style="font-size:3rem;margin-bottom:6px;">🎉</div>
+        <h2>Bravo Petite silue !</h2>
+        <p id="mem-winText">Tu as trouvé toutes les paires !</p>
+        <button class="btn" id="mem-replayBtn">Rejouer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= HEARTS GAME ================= -->
+  <div class="game-panel" id="panel-hearts">
+    <div class="stats">
+      <div class="stat"><div class="num" id="ht-scoreStat">0</div><div class="lbl">Score</div></div>
+      <div class="stat"><div class="num" id="ht-livesStat">3</div><div class="lbl">Vies</div></div>
+      <div class="stat"><div class="num" id="ht-bestStat">0</div><div class="lbl">Meilleur</div></div>
+    </div>
+
+    <div class="ht-frame" id="ht-frame">
+      <div class="start-screen" id="ht-startScreen">
+        <h2>Prête à jouer ?</h2>
+        <p>Clique sur mon cœurs et étoiles qui tombent pour marquer des points. Si mon cœur touche le sol, je perds une vie 😣 !</p>
+        <button class="btn" id="ht-startBtn">VAS-Y !</button>
+      </div>
+      <div class="over-screen" id="ht-overScreen" style="display:none;">
+        <h2>Partie terminée 💜</h2>
+        <p id="ht-overText"></p>
+        <button class="btn" id="ht-restartBtn">Rejouer</button>
+      </div>
+    </div>
+
+    <div class="ht-legend">
+      <div><span>💜</span>+1 point</div>
+      <div><span>✨</span>+2 points</div>
+      <div><span>☁️</span>évite-le (-1 vie si cliqué)</div>
+    </div>
+  </div>
+
+  <!-- ================= PUZZLE GAME ================= -->
+  <div class="game-panel" id="panel-puzzle">
+    <div class="stats">
+      <div class="stat"><div class="num" id="pz-scoreStat">0</div><div class="lbl">Score</div></div>
+      <div class="stat"><div class="num" id="pz-timeStat">60</div><div class="lbl">Secondes</div></div>
+      <div class="stat"><div class="num" id="pz-bestStat">0</div><div class="lbl">Meilleur</div></div>
+    </div>
+
+    <div class="combo-banner" id="pz-comboBanner"></div>
+
+    <div class="pz-frame">
+      <div class="pz-grid" id="pz-grid"></div>
+
+      <div class="start-screen" id="pz-startScreen">
+        <h2>Prête ?</h2>
+        <p>Touche un symbole puis un voisin pour les échanger. Aligne 3 symboles identiques (ou plus) pour marquer des points. Tu as 60 secondes Ma cherie!</p>
+        <button class="btn" id="pz-startBtn">Commencer</button>
+      </div>
+      <div class="over-screen" id="pz-overScreen" style="display:none;">
+        <h2>Temps écoulé 💜</h2>
+        <p id="pz-overText"></p>
+        <button class="btn" id="pz-restartBtn">Rejouer</button>
+      </div>
+    </div>
+
+    <p class="pz-legend">💜 🌸 ⭐ 🍓 🦋 🍭 — 6 symboles à aligner</p>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   MEMORY GAME
+   ============================================================ */
+const MemoryGame = (function(){
+  const EMOJIS = ["💜","🌹","😘","💌","✨","🎀","🦋","🍬","🌙","🍓","🎈","🍭"];
+  const board = document.getElementById('mem-board');
+  const movesStat = document.getElementById('mem-movesStat');
+  const timeStat = document.getElementById('mem-timeStat');
+  const pairsStat = document.getElementById('mem-pairsStat');
+  const overlay = document.getElementById('mem-overlay');
+  const winText = document.getElementById('mem-winText');
+
+  let cols = 4;
+  let cards = [], flipped = [], matchedCount = 0, moves = 0;
+  let timer = null, seconds = 0, locked = false;
+
+  document.querySelectorAll('#panel-memory .level-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#panel-memory .level-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      cols = parseInt(btn.dataset.size);
+      init();
+    });
+  });
+  document.querySelector('#panel-memory .level-btn[data-size="4"]').classList.add('active');
+
+  function init(){
+    clearInterval(timer);
+    seconds = 0; moves = 0; matchedCount = 0; flipped = []; locked = false;
+    movesStat.textContent = '0';
+    timeStat.textContent = '00:00';
+    overlay.style.display = 'none';
+
+    const pairCount = cols === 4 ? 8 : 12;
+    pairsStat.textContent = `0/${pairCount}`;
+
+    let deck = EMOJIS.slice(0, pairCount);
+    deck = [...deck, ...deck];
+    deck.sort(() => Math.random() - 0.5);
+    cards = deck;
+
+    board.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    board.style.maxWidth = cols === 4 ? '420px' : '460px';
+    board.innerHTML = '';
+
+    cards.forEach((emoji, i) => {
+      const card = document.createElement('div');
+      card.className = 'mem-card';
+      card.dataset.emoji = emoji;
+      card.innerHTML = `<div class="mem-card-inner"><div class="mem-face mem-back"></div><div class="mem-face mem-front">${emoji}</div></div>`;
+      card.addEventListener('click', () => flipCard(card));
+      board.appendChild(card);
+    });
+
+    timer = setInterval(() => {
+      seconds++;
+      const m = String(Math.floor(seconds/60)).padStart(2,'0');
+      const s = String(seconds%60).padStart(2,'0');
+      timeStat.textContent = `${m}:${s}`;
+    }, 1000);
+  }
+
+  function flipCard(card){
+    if(locked) return;
+    if(card.classList.contains('flipped') || card.classList.contains('matched')) return;
+    if(flipped.length === 2) return;
+
+    card.classList.add('flipped');
+    flipped.push(card);
+
+    if(flipped.length === 2){
+      moves++;
+      movesStat.textContent = moves;
+      locked = true;
+      const [a, b] = flipped;
+      if(a.dataset.emoji === b.dataset.emoji){
+        a.classList.add('matched'); b.classList.add('matched');
+        matchedCount++;
+        const pairCount = cols === 4 ? 8 : 12;
+        pairsStat.textContent = `${matchedCount}/${pairCount}`;
+        flipped = []; locked = false;
+        if(matchedCount === pairCount){
+          clearInterval(timer);
+          setTimeout(showWin, 400);
+        }
+      } else {
+        setTimeout(() => {
+          a.classList.remove('flipped'); b.classList.remove('flipped');
+          flipped = []; locked = false;
+        }, 800);
+      }
+    }
+  }
+
+  function showWin(){
+    winText.textContent = `Tu as trouvé toutes les paires en ${moves} coups et ${timeStat.textContent} !`;
+    overlay.style.display = 'flex';
+  }
+
+  document.getElementById('mem-replayBtn').addEventListener('click', init);
+
+  function stop(){
+    clearInterval(timer);
+  }
+
+  init();
+  return { stop };
+})();
+
+/* ============================================================
+   HEARTS GAME
+   ============================================================ */
+const HeartsGame = (function(){
+  const GOOD = [{emoji:"💜",points:1},{emoji:"❤️",points:1},{emoji:"💖",points:1},{emoji:"✨",points:2}];
+  const BAD = {emoji:"☁️", points:0};
+
+  const frame = document.getElementById('ht-frame');
+  const startScreen = document.getElementById('ht-startScreen');
+  const overScreen = document.getElementById('ht-overScreen');
+  const overText = document.getElementById('ht-overText');
+  const scoreStat = document.getElementById('ht-scoreStat');
+  const livesStat = document.getElementById('ht-livesStat');
+  const bestStat = document.getElementById('ht-bestStat');
+
+  let score = 0, lives = 3, spawnInterval = null, fallSpeed = 3200, running = false, speedUpInterval = null;
+  let best = parseInt(localStorage.getItem('mariam_hearts_best') || '0');
+  bestStat.textContent = best;
+
+  document.getElementById('ht-startBtn').addEventListener('click', start);
+  document.getElementById('ht-restartBtn').addEventListener('click', start);
+
+  function start(){
+    score = 0; lives = 3; fallSpeed = 3200; running = true;
+    scoreStat.textContent = score; livesStat.textContent = lives;
+    startScreen.style.display = 'none';
+    overScreen.style.display = 'none';
+    frame.querySelectorAll('.ht-falling').forEach(el => el.remove());
+
+    clearInterval(spawnInterval); clearInterval(speedUpInterval);
+    spawnInterval = setInterval(spawnItem, 850);
+    speedUpInterval = setInterval(() => { if(fallSpeed > 1500) fallSpeed -= 150; }, 4000);
+  }
+
+  function spawnItem(){
+    if(!running) return;
+    const isBad = Math.random() < 0.22;
+    const item = isBad ? BAD : GOOD[Math.floor(Math.random() * GOOD.length)];
+
+    const el = document.createElement('div');
+    el.className = 'ht-falling';
+    el.textContent = item.emoji;
+
+    const frameWidth = frame.clientWidth;
+    const leftPos = Math.random() * (frameWidth - 50);
+    el.style.left = leftPos + 'px';
+    el.style.top = '-40px';
+    frame.appendChild(el);
+
+    const frameHeight = frame.clientHeight;
+    let start_ts = null;
+    function fall(ts){
+      if(!start_ts) start_ts = ts;
+      const progress = (ts - start_ts) / fallSpeed;
+      const y = progress * (frameHeight + 60) - 40;
+      el.style.top = y + 'px';
+      if(y < frameHeight && running && el.parentNode){
+        requestAnimationFrame(fall);
+      } else if(el.parentNode){
+        if(!isBad && running) loseLife();
+        el.remove();
+      }
+    }
+    requestAnimationFrame(fall);
+
+    el.addEventListener('click', () => {
+      if(!running) return;
+      if(isBad){ loseLife(); }
+      else {
+        score += item.points;
+        scoreStat.textContent = score;
+        showPop('+' + item.points, leftPos, parseFloat(el.style.top));
+      }
+      el.remove();
+    });
+  }
+
+  function showPop(text, x, y){
+    const pop = document.createElement('div');
+    pop.className = 'ht-pop';
+    pop.textContent = text;
+    pop.style.left = x + 'px';
+    pop.style.top = y + 'px';
+    frame.appendChild(pop);
+    setTimeout(() => pop.remove(), 600);
+  }
+
+  function loseLife(){
+    lives--;
+    livesStat.textContent = lives;
+    if(lives <= 0) end();
+  }
+
+  function end(){
+    running = false;
+    clearInterval(spawnInterval); clearInterval(speedUpInterval);
+    frame.querySelectorAll('.ht-falling').forEach(el => el.remove());
+    if(score > best){
+      best = score;
+      localStorage.setItem('mariam_hearts_best', best);
+      bestStat.textContent = best;
+      overText.textContent = `Nouveau record : ${score} points ! 🎉`;
+    } else {
+      overText.textContent = `Score final : ${score} points.`;
+    }
+    overScreen.style.display = 'flex';
+  }
+
+  function stop(){
+    if(!running) return;
+    running = false;
+    clearInterval(spawnInterval); clearInterval(speedUpInterval);
+    frame.querySelectorAll('.ht-falling').forEach(el => el.remove());
+    overScreen.style.display = 'none';
+    startScreen.style.display = 'flex';
+  }
+
+  return { stop };
+})();
+
+/* ============================================================
+   PUZZLE GAME
+   ============================================================ */
+const PuzzleGame = (function(){
+  const SYMBOLS = ["💜","🌸","⭐","🍓","🦋","🍭"];
+  const SIZE = 8;
+
+  const gridEl = document.getElementById('pz-grid');
+  const scoreStat = document.getElementById('pz-scoreStat');
+  const timeStat = document.getElementById('pz-timeStat');
+  const bestStat = document.getElementById('pz-bestStat');
+  const comboBanner = document.getElementById('pz-comboBanner');
+  const startScreen = document.getElementById('pz-startScreen');
+  const overScreen = document.getElementById('pz-overScreen');
+  const overText = document.getElementById('pz-overText');
+
+  let board = [], selected = null, score = 0, timeLeft = 60, running = false, locked = false, timerInterval = null;
+  let best = parseInt(localStorage.getItem('mariam_puzzle_best') || '0');
+  bestStat.textContent = best;
+
+  document.getElementById('pz-startBtn').addEventListener('click', start);
+  document.getElementById('pz-restartBtn').addEventListener('click', start);
+
+  function randSymbol(){ return Math.floor(Math.random() * SYMBOLS.length); }
+  function idx(r,c){ return r*SIZE + c; }
+
+  function buildInitialBoard(){
+    let b;
+    do{
+      b = [];
+      for(let i=0;i<SIZE*SIZE;i++) b.push(randSymbol());
+    } while(findMatches(b).length > 0 || !hasPossibleMove(b));
+    return b;
+  }
+
+  function start(){
+    score = 0; timeLeft = 60; running = true; locked = false; selected = null;
+    scoreStat.textContent = score; timeStat.textContent = timeLeft;
+    startScreen.style.display = 'none';
+    overScreen.style.display = 'none';
+    board = buildInitialBoard();
+    render();
+
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      timeStat.textContent = timeLeft;
+      if(timeLeft <= 0) end();
+    }, 1000);
+  }
+
+  function render(){
+    gridEl.innerHTML = '';
+    board.forEach((val, i) => {
+      const tile = document.createElement('div');
+      tile.className = 'pz-tile';
+      tile.textContent = SYMBOLS[val];
+      tile.addEventListener('click', () => handleClick(i));
+      gridEl.appendChild(tile);
+    });
+  }
+
+  function handleClick(i){
+    if(!running || locked) return;
+    const tiles = gridEl.children;
+
+    if(selected === null){
+      selected = i;
+      tiles[i].classList.add('selected');
+      return;
+    }
+    if(selected === i){
+      tiles[i].classList.remove('selected');
+      selected = null;
+      return;
+    }
+
+    const r1 = Math.floor(selected/SIZE), c1 = selected%SIZE;
+    const r2 = Math.floor(i/SIZE), c2 = i%SIZE;
+    const adjacent = (Math.abs(r1-r2)+Math.abs(c1-c2)) === 1;
+
+    tiles[selected].classList.remove('selected');
+
+    if(!adjacent){
+      selected = i;
+      tiles[i].classList.add('selected');
+      return;
+    }
+
+    const prevSelected = selected;
+    selected = null;
+    attemptSwap(prevSelected, i);
+  }
+
+  function attemptSwap(a, b){
+    locked = true;
+    swapValues(a, b);
+    render();
+
+    const matches = findMatches(board);
+    if(matches.length === 0){
+      setTimeout(() => {
+        swapValues(a, b);
+        render();
+        locked = false;
+      }, 350);
+    } else {
+      setTimeout(() => resolve(1), 250);
+    }
+  }
+
+  function swapValues(a, b){ const t = board[a]; board[a] = board[b]; board[b] = t; }
+
+  function findMatches(b){
+    const matched = new Set();
+    for(let r=0;r<SIZE;r++){
+      let runStart = 0;
+      for(let c=1;c<=SIZE;c++){
+        const same = c<SIZE && b[idx(r,c)] === b[idx(r,runStart)];
+        if(!same){
+          if(c - runStart >= 3) for(let k=runStart;k<c;k++) matched.add(idx(r,k));
+          runStart = c;
+        }
+      }
+    }
+    for(let c=0;c<SIZE;c++){
+      let runStart = 0;
+      for(let r=1;r<=SIZE;r++){
+        const same = r<SIZE && b[idx(r,c)] === b[idx(runStart,c)];
+        if(!same){
+          if(r - runStart >= 3) for(let k=runStart;k<r;k++) matched.add(idx(k,c));
+          runStart = r;
+        }
+      }
+    }
+    return Array.from(matched);
+  }
+
+  function hasPossibleMove(b){
+    for(let r=0;r<SIZE;r++){
+      for(let c=0;c<SIZE;c++){
+        const i = idx(r,c);
+        if(c < SIZE-1){
+          const j = idx(r,c+1);
+          const copy = b.slice(); [copy[i],copy[j]] = [copy[j],copy[i]];
+          if(findMatches(copy).length > 0) return true;
+        }
+        if(r < SIZE-1){
+          const j = idx(r+1,c);
+          const copy = b.slice(); [copy[i],copy[j]] = [copy[j],copy[i]];
+          if(findMatches(copy).length > 0) return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function resolve(chainLevel){
+    const matches = findMatches(board);
+    if(matches.length === 0){
+      locked = false;
+      if(!hasPossibleMove(board) && running){
+        board = buildInitialBoard();
+        render();
+      }
+      return;
+    }
+
+    const tiles = gridEl.children;
+    matches.forEach(i => tiles[i].classList.add('pop'));
+
+    const points = matches.length * 10 * chainLevel;
+    score += points;
+    scoreStat.textContent = score;
+
+    if(chainLevel > 1){
+      comboBanner.textContent = `Combo x${chainLevel} ! +${points}`;
+      comboBanner.classList.add('show');
+      setTimeout(() => comboBanner.classList.remove('show'), 900);
+    }
+
+    setTimeout(() => {
+      matches.forEach(i => { board[i] = null; });
+      applyGravity();
+      render();
+      setTimeout(() => resolve(chainLevel + 1), 300);
+    }, 280);
+  }
+
+  function applyGravity(){
+    for(let c=0;c<SIZE;c++){
+      let pointer = SIZE - 1;
+      for(let r=SIZE-1;r>=0;r--){
+        const i = idx(r,c);
+        if(board[i] !== null){
+          board[idx(pointer,c)] = board[i];
+          if(pointer !== r) board[i] = null;
+          pointer--;
+        }
+      }
+      for(let r=pointer;r>=0;r--) board[idx(r,c)] = randSymbol();
+    }
+  }
+
+  function end(){
+    running = false;
+    clearInterval(timerInterval);
+    if(score > best){
+      best = score;
+      localStorage.setItem('mariam_puzzle_best', best);
+      bestStat.textContent = best;
+      overText.textContent = `Nouveau record : ${score} points ! 🎉`;
+    } else {
+      overText.textContent = `Score final : ${score} points.`;
+    }
+    overScreen.style.display = 'flex';
+  }
+
+  function stop(){
+    if(!running) return;
+    running = false;
+    clearInterval(timerInterval);
+    overScreen.style.display = 'none';
+    startScreen.style.display = 'flex';
+  }
+
+  return { stop };
+})();
+
+/* ============================================================
+   GAME SWITCHER
+   ============================================================ */
+const GAMES = { memory: MemoryGame, hearts: HeartsGame, puzzle: PuzzleGame };
+let activeGame = 'memory';
+
+document.querySelectorAll('.switch-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const key = btn.dataset.game;
+    if(key === activeGame) return;
+
+    document.querySelectorAll('.switch-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    document.getElementById('panel-' + activeGame).classList.remove('active');
+    document.getElementById('panel-' + key).classList.add('active');
+
+    GAMES[activeGame].stop();
+    activeGame = key;
+  });
+});
+</script>
+
+</body>
+</html>

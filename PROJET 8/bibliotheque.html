@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bibliothèque — Mariam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Dancing+Script:wght@500;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#2B2560;
+    --indigo:#4B3F9E;
+    --violet:#7C4DFF;
+    --lav-bg:#F5F3FC;
+    --card:#FFFFFF;
+    --line:#E3DEF7;
+    --gold:#C9962F;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    font-family:'Poppins',sans-serif;
+    background:
+      radial-gradient(circle at 15% 0%, #8770db 0%, transparent 45%),
+      radial-gradient(circle at 100% 30%, #b11ac5 0%, transparent 40%),
+      var(--lav-bg);
+    color:var(--ink);
+    min-height:100vh;
+  }
+
+  nav{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:22px 6%;
+    background:rgba(255,255,255,0.75);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+    position:sticky;top:0;z-index:20;
+  }
+  .logo{font-family:'Dancing Script',cursive;font-size:1.8rem;font-weight:700;color:var(--violet);}
+  .nav-links{display:flex;gap:22px;list-style:none;font-weight:600;font-size:0.88rem;flex-wrap:wrap;}
+  .nav-links a{text-decoration:none;color:var(--ink);opacity:0.75;transition:opacity .25s,color .25s;padding-bottom:4px;border-bottom:2px solid transparent;}
+  .nav-links a:hover{opacity:1;}
+  .nav-links a.active{opacity:1;color:var(--indigo);border-bottom:2px solid var(--violet);}
+
+  .hero{text-align:center;padding:50px 6% 8px;}
+  .eyebrow{letter-spacing:3px;text-transform:uppercase;font-size:0.75rem;font-weight:700;color:var(--violet);opacity:0.85;}
+  .hero h1{font-size:clamp(2rem,5vw,3rem);font-weight:800;color:var(--indigo);margin:10px 0 6px;}
+  .hero p{color:#5a5390;font-size:0.95rem;max-width:520px;margin:0 auto;}
+
+  .wrap{max-width:920px;margin:34px auto 100px;padding:0 5%;}
+
+  /* CATEGORY TABS */
+  .tabs{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    margin-bottom:30px;
+    flex-wrap:wrap;
+  }
+  .tab-btn{
+    background:#fff;border:1.5px solid var(--line);border-radius:30px;
+    padding:10px 18px;font-weight:600;font-size:0.85rem;cursor:pointer;
+    transition:all .2s;
+  }
+  .tab-btn.active{background:linear-gradient(135deg,var(--violet),var(--indigo));color:#fff;border-color:transparent;}
+  .tab-btn:hover:not(.active){border-color:var(--violet);}
+
+  /* STORY GRID */
+  .story-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));
+    gap:18px;
+  }
+  .story-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:20px 22px;
+    cursor:pointer;
+    transition:transform .2s, box-shadow .2s;
+  }
+  .story-card:hover{transform:translateY(-3px);box-shadow:0 20px 40px -22px rgba(75,63,158,0.35);}
+  .story-num{
+    font-family:'Dancing Script',cursive;
+    font-size:1.3rem;
+    color:var(--violet);
+    font-weight:700;
+  }
+  .story-title{
+    font-size:1.02rem;
+    font-weight:700;
+    color:var(--indigo);
+    margin:4px 0 8px;
+  }
+  .story-preview{
+    font-size:0.85rem;
+    color:#6a628f;
+    line-height:1.5;
+  }
+  .read-tag{
+    margin-top:12px;
+    font-size:0.78rem;
+    font-weight:700;
+    color:var(--violet);
+  }
+
+  /* READER OVERLAY */
+  .reader-overlay{
+    position:fixed;inset:0;
+    background:rgba(43,37,96,0.55);
+    display:none;
+    align-items:center;justify-content:center;
+    padding:20px;
+    z-index:60;
+  }
+  .reader-overlay.show{display:flex;}
+  .reader-card{
+    background:#fffdf9;
+    border-radius:20px;
+    max-width:600px;
+    width:100%;
+    max-height:85vh;
+    overflow-y:auto;
+    padding:40px 36px;
+    box-shadow:0 40px 90px -20px rgba(43,37,96,0.5);
+    position:relative;
+    animation:pop .35s cubic-bezier(.3,1.4,.5,1);
+  }
+  @keyframes pop{from{opacity:0;transform:scale(0.92);}to{opacity:1;transform:scale(1);}}
+  .reader-close{
+    position:absolute;top:16px;right:18px;
+    background:none;border:none;
+    font-size:1.4rem;color:#8a83b8;cursor:pointer;
+    line-height:1;
+  }
+  .reader-cat{
+    font-size:0.72rem;letter-spacing:1.5px;text-transform:uppercase;
+    color:var(--violet);font-weight:700;margin-bottom:8px;
+  }
+  .reader-title{
+    font-family:'Dancing Script',cursive;
+    font-size:2rem;color:var(--indigo);margin-bottom:18px;
+  }
+  .reader-text{
+    font-family:'Merriweather',serif;
+    font-size:0.98rem;
+    line-height:1.85;
+    color:#3a3465;
+    white-space:pre-line;
+  }
+
+  @media(max-width:480px){
+    .nav-links{gap:12px;font-size:0.74rem;}
+    .reader-card{padding:30px 22px;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Mariam</div>
+  <ul class="nav-links">
+    <li><a href="index.html">Accueil</a></li>
+    <li><a href="contrat.html">Contrat</a></li>
+    <li><a href="question.html">Questions</a></li>
+    <li><a href="bibliotheque.html">Histoires</a></li>
+    <li><a href="jeux.html">Jeux</a></li>
+    
+  </ul>
+</nav>
+
+<section class="hero">
+  <div class="eyebrow">Un coin lecture rien que pour toi</div>
+  <h1>La Bibliothèque 📖</h1>
+  <p>Des histoires à lire tranquillement — d'Afrique, du monde réel, spirituelles, mystiques et pleines de sagesse.</p>
+</section>
+
+<div class="wrap">
+  <div class="tabs" id="tabs"></div>
+  <div class="story-grid" id="storyGrid"></div>
+</div>
+
+<div class="reader-overlay" id="readerOverlay">
+  <div class="reader-card">
+    <button class="reader-close" id="readerClose">✕</button>
+    <div class="reader-cat" id="readerCat"></div>
+    <div class="reader-title" id="readerTitle"></div>
+    <div class="reader-text" id="readerText"></div>
+  </div>
+</div>
+
+<script>
+const CATEGORIES = [
+  { key:"afrique", label:"🌍 Afrique" },
+  { key:"reel", label:"🏙️ Monde réel" },
+  { key:"spirituelle", label:"🕊️ Spirituelles" },
+  { key:"mystique", label:"🌙 Mystiques" },
+  { key:"doree", label:"✨ Dorées" }
+];
+
+const STORIES = [
+  // ================= AFRIQUE =================
+  { cat:"afrique", title:"MARIAM FILLE DU SOLEIL", text:"Sous le grand baobab du village, un jeune garçon nommé Koffi trouva un jour un tambour recouvert de poussière rouge. Sa grand-mère, malade depuis des lunes, ne parlait presque plus. Le soir venu, il osa frapper le tambour trois fois, comme le lui avait appris un vieillard aveugle. Une musique douce s'éleva, portée par le vent, et traversa le village jusqu'à la case de sa grand-mère. Le lendemain, elle se leva et demanda du mil pour le petit-déjeuner. Personne ne sut expliquer ce prodige, mais depuis ce jour, Koffi joua du tambour chaque soir, non pour guérir, mais pour dire merci à la vie." },
+  { cat:"afrique", title:"La course de Dame Tortue et Frère Léopard", text:"Frère Léopard se moquait sans cesse de la lenteur de Dame Tortue. Un jour, elle le mit au défi de traverser sept collines. Le léopard partit en bondissant, certain de sa victoire, tandis que la tortue avançait pas à pas, sans jamais s'arrêter. Au coucher du soleil, le léopard, épuisé d'avoir couru puis dormi à l'ombre d'un fromager, découvrit que la tortue avait franchi la dernière colline avant lui. « La force sans patience se fatigue elle-même », dit la tortue en souriant. Depuis ce jour, plus personne au village ne se moqua de sa lenteur." },
+  { cat:"afrique", title:"Les larmes du grand fleuve", text:"On raconte que le fleuve qui traverse le pays des Ashantis pleure une fois par an, en secret, quand personne ne regarde. Une petite fille curieuse, Ama, décida une nuit de veiller sur ses rives. Elle vit l'eau scintiller et entendit un murmure : le fleuve pleurait pour tous les rêves jamais réalisés de ceux qui vivaient sur ses berges. Ama comprit alors que chaque goutte portait un espoir oublié. Le matin, elle raconta son secret à son père, qui reprit enfin le métier de sculpteur qu'il avait abandonné des années plus tôt. Le fleuve, dit-on, ne pleura plus cette année-là." },
+  { cat:"afrique", title:"Le griot qui n'oubliait rien", text:"Vieux Sory connaissait par cœur l'histoire de chaque famille du village, remontant sur sept générations. Un soir, un étranger vint le voir, affirmant n'avoir aucune famille ni aucune histoire. Sory l'écouta longuement, posa quelques questions sur son enfance, puis se mit à chanter une lignée oubliée depuis longtemps, celle d'un forgeron parti vers le nord des décennies plus tôt. L'étranger pleura : c'était bien son arrière-grand-père. Depuis ce jour, il revint chaque année écouter Sory raconter un peu plus de son histoire, comprenant qu'on n'est jamais vraiment seul quand quelqu'un se souvient pour nous." },
+  { cat:"afrique", title:"La reine des termites", text:"Dans une termitière haute comme trois hommes vivait, disait-on, une reine invisible qui exauçait un vœu par génération, à condition qu'on le mérite. Un forgeron pauvre mais généreux, qui partageait toujours son repas avec les enfants du village, s'y rendit sans rien demander, simplement pour la saluer. Quelques semaines plus tard, une mine de fer fut découverte près de chez lui. Les anciens dirent que la reine avait vu, dans son cœur, qu'il ne demanderait jamais rien pour lui seul. Depuis, les enfants disent que la termitière chante doucement quand quelqu'un d'honnête s'en approche." },
+  { cat:"afrique", title:"Le chasseur et l'esprit de la forêt", text:"Un chasseur nommé Bakary s'enfonça un jour trop loin dans la forêt sacrée, à la poursuite d'une antilope blanche jamais vue auparavant. Elle le mena jusqu'à une clairière où l'attendait un vieil homme aux yeux couleur de lune. « Tu chasses depuis dix ans, lui dit-il, mais as-tu jamais remercié la forêt qui te nourrit ? » Bakary, honteux, posa son arc et offrit le peu de nourriture qu'il portait. L'esprit sourit et disparut avec l'antilope. À partir de ce jour, Bakary ne chassa plus que ce dont sa famille avait besoin, et jamais plus il ne se perdit en forêt." },
+  { cat:"afrique", title:"Les sept graines de mil", text:"Une vieille femme donna un jour à ses trois petits-enfants sept graines de mil chacun, en leur disant : « Revenez me voir dans un an. » Le premier les mangea aussitôt. Le deuxième les garda précieusement dans une boîte, sans y toucher. Le troisième les planta et en prit soin chaque jour. Un an plus tard, le troisième revint avec un champ entier de mil doré. « La vie ne récompense ni la gourmandise, ni la peur, dit la grand-mère, mais le soin que l'on prend de ce qui nous est confié. »" },
+  { cat:"afrique", title:"L'araignée sage et le secret du ciel", text:"On raconte qu'une petite araignée, plus curieuse que ses sœurs, décida un jour de tisser une toile assez haute pour toucher le ciel. Pendant des lunes, elle travailla sans relâche, fil après fil. Les autres animaux se moquaient d'elle. Le jour où sa toile atteignit enfin les nuages, elle n'y trouva ni or ni trésor, seulement une vue immense sur tout le pays qu'elle n'avait jamais vu d'en bas. Elle comprit alors que le vrai secret du ciel n'était pas une richesse à trouver, mais une manière neuve de regarder la terre." },
+  { cat:"afrique", title:"Le masque qui parlait la nuit", text:"Dans une case à l'écart du village reposait un vieux masque de bois que personne n'osait toucher. On disait qu'il parlait la nuit à celui qui savait écouter sans avoir peur. Une jeune fille nommée Adjoa, qui avait perdu sa mère, décida de veiller près de lui. À minuit, une voix douce, semblable à celle de sa mère, lui murmura des conseils qu'elle seule pouvait comprendre. Chaque nuit difficile, elle revint. Des années plus tard, devenue elle-même mère, elle raconta à ses enfants que le masque ne parlait pas vraiment : c'était son propre cœur, enfin apaisé, qui trouvait les mots." },
+  { cat:"afrique", title:"La fille qui savait écouter le vent", text:"Personne au village ne comprenait pourquoi Fanta s'arrêtait parfois en plein travail, la tête levée vers le ciel. Elle disait entendre le vent annoncer la pluie, les récoltes, parfois même les visiteurs à venir. Un jour, elle prévint les anciens d'une tempête que rien ne laissait présager. Ils la crurent, rentrèrent les bêtes et les récoltes à temps. La tempête vint effectivement, violente, mais le village fut épargné. Depuis, avant chaque grande décision, les anciens demandaient : « Que dit le vent, Fanta ? » Elle répondait toujours en souriant : « Il dit surtout d'apprendre à se taire pour l'entendre. »" },
+  { 
+  cat:"afrique", 
+  title:"MARIAM FILLE DU SOLEIL", 
+  text:"Na Kinshasa, na tango ya 16h, <span class='rouge'>Mariam</span> azali na nzela. Liputa ya wax na maboko, ba sandales na makolo, mpe odeur ya mangue mûre na moyi. <br><br><span class='rouge'>Mariam</span> ezali bruits ya ba mama na marché. Ezali 'ya, ya lia' ata soki ozali na nzala te. Ezali ba soirées to tindaka coupé-décalé makasi mpe to betaka na ndako pieds nus. <br><br>Na <span class='rouge'>Mariam</span>, to kolaka na kati ya ba embouteillages, na mvula ya kokweya mbangumbangu, mpe na ba veillées to sololaka ti na ntongo. <br><br>Motema na ye ezali monene lokola fleuve. Apeka m rápido, alingaka mingi. Akweyi yo, mpe sima ya 5 minutes apeki yo orange. <br><br>Tosengi mingi te. Ba chaises mibale, bissap malili, mpe to solola na vie ti ba moustiques bakangisa biso. <br><br>Kasi lelo na saini. Na saini pona ba matins ya fufu na pondu, pona ko construire ndako na biso, brique na brique. <br><br><span class='rouge'>Contrat esili. Na Mariam.</span> Pona lelo. Pona lobi. Pona bomoi." 
+},
+{ 
+  cat:"afrique", 
+  title:"MOTO NA MOTEMA", 
+  text:"Na Kin, na quartier ya Matonge, ezalaki na mwana moko boye ba bengaka ye <span class='rouge'>Kofi</span>. <span class='rouge'>Kofi</span> azalaki pauvre, mais motema na ye ezalaki riche. <br><br>Mikolo nyonso <span class='rouge'>Kofi</span> azo kabola biloko na ye na ba voisins. Soki aza na 2 pain, apekisaka moko. Soki mvula ebeti, azyelaka ba bana na ndako na ye. <br><br>Bato bazo seka ye : 'Kofi, obosani yo moko !' Kasi ye azo seka kaka. <br><br>Tango ya pasi eyaki, moto moko te aza. Kasi <span class='rouge'>Kofi</span> aza wana. Motema malamu ezuaka moto te. <br><br>Leçon: Bolingo ya solo ezali kosabola. <span class='rouge'>Kofi</span> aponaki kopesa, mpe mokili ememeli ye koleka." 
+},
+
+
+  // ================= MONDE RÉEL =================
+  { cat:"reel", title:"Le vendeur d'oranges d'Abidjan", text:"Chaque matin, à cinq heures, Yao poussait sa brouette d'oranges depuis Yopougon jusqu'au Plateau, deux heures de marche, pour vendre là où les clients étaient plus nombreux. Il économisait chaque pièce dans une petite boîte en fer cachée sous son lit. Pendant six ans, il ne s'arrêta jamais, même sous la pluie. Le jour où il put enfin inscrire sa fille cadette à l'université, il pleura de joie devant le portail, sans un mot. Son histoire n'a jamais fait la une d'un journal, mais dans son quartier, tout le monde connaît le nom de l'homme aux oranges." },
+  { cat:"reel", title:"La lettre que Fatou n'a jamais envoyée", text:"Après quinze ans sans nouvelles, Fatou écrivit une longue lettre à son frère parti travailler en Europe, pour lui dire qu'elle lui pardonnait son silence. Elle la relut, la plia, puis la rangea dans un tiroir, trop fière pour l'envoyer. Trois ans plus tard, son frère revint pour l'enterrement de leur père. En rangeant les affaires de Fatou, décédée peu après, il trouva la lettre jamais postée. Il comprit alors que le pardon qu'il avait tant attendu lui avait déjà été offert, en silence, bien avant qu'il ne revienne." },
+  { cat:"reel", title:"Le taxi de nuit", text:"Ibrahim conduisait son taxi de vingt-deux heures à six heures du matin, pour payer les études de médecine de son fils qu'il ne voyait presque plus, tant leurs horaires ne se croisaient jamais. Un soir, un jeune homme monta à l'arrière, épuisé après une garde de vingt-quatre heures à l'hôpital. En le déposant, Ibrahim reconnut la voix de son propre fils, devenu interne, qui ne l'avait pas reconnu dans le rétroviseur. Il ne dit rien, sourit dans le noir, et rentra chez lui avec, pour la première fois depuis des années, l'impression d'avoir passé la nuit avec lui." },
+  { cat:"reel", title:"Un cahier et un rêve", text:"À douze ans, Salimata n'avait qu'un seul cahier pour toutes ses matières, qu'elle remplissait recto-verso à l'encre la plus fine possible pour ne rien gaspiller. Sa maîtresse remarqua son écriture serrée et sa détermination, et lui offrit chaque trimestre un cahier neuf en cadeau discret. Des années plus tard, Salimata devint elle-même enseignante dans le même quartier. Le premier jour de classe, elle glissa toujours un cahier neuf dans le sac de l'élève le plus discret de la classe, sans jamais expliquer pourquoi." },
+  { cat:"reel", title:"La couturière du marché", text:"Awa avait appris la couture seule, en regardant sa voisine à travers la palissade de tôle. Sans machine, elle cousait à la main les habits des enfants du quartier, souvent sans se faire payer quand les familles n'avaient rien. Un jour, une organisation offrant des machines à coudre aux femmes du marché passa devant son étal. Elle fut choisie non pour la qualité de son travail, déjà remarquable, mais parce que dix mères vinrent témoigner de sa générosité. Aujourd'hui, son atelier emploie quatre autres femmes du quartier." },
+  { cat:"reel", title:"Trois ans pour un diplôme", text:"Après avoir échoué deux fois à son examen d'entrée en droit, Ousmane travailla comme gardien de nuit pour financer une troisième tentative, étudiant à la lumière d'une lampe torche entre deux rondes. Ses collègues se moquaient gentiment de ses livres de droit qui traînaient partout. Le jour des résultats, il n'osa pas regarder seul et demanda à un ami de vérifier la liste à sa place. Il avait réussi, treizième sur deux cents candidats. Il travaille aujourd'hui comme avocat, et prend chaque année un stagiaire issu d'un quartier populaire." },
+  { cat:"reel", title:"Le vieil homme et son vélo", text:"Chaque jour, Monsieur Kouassi, quatre-vingts ans, parcourait cinq kilomètres à vélo pour livrer gratuitement des légumes de son jardin aux familles les plus démunies de son quartier. Il ne l'avait jamais annoncé, ne le faisait pas pour être vu, et refusait qu'on le remercie publiquement. Ce n'est qu'après sa mort que ses voisins découvrirent, en comparant leurs souvenirs, qu'il aidait ainsi une douzaine de familles depuis plus de vingt ans, sans que personne ne le sache entièrement." },
+  { cat:"reel", title:"La première paie", text:"Ama reçut son tout premier salaire à dix-neuf ans, après des mois de recherche d'emploi. Avant même de penser à elle-même, elle acheta un ventilateur pour la chambre de sa mère qui souffrait de la chaleur depuis des années. Sa mère refusa d'abord, disant que l'argent devait servir à son avenir à elle. Ama répondit simplement : « Tu es mon avenir, maman, depuis le premier jour. » Ce ventilateur tourne encore aujourd'hui, quinze ans plus tard." },
+  { cat:"reel", title:"Le retour au village", text:"Après douze ans passés en ville, Moussa décida de rentrer dans son village natal, non pas en échec comme certains le pensaient, mais pour y ouvrir la première petite bibliothèque du coin, avec les livres qu'il avait accumulés au fil des années. Les anciens doutaient qu'un seul enfant vienne. La première semaine, sept enfants se présentèrent. Cinq ans plus tard, la bibliothèque comptait plus de deux mille livres, tous donnés par d'anciens élèves devenus, à leur tour, professeurs, infirmiers ou ingénieurs." },
+  { cat:"reel", title:"Une place dans le bus", text:"Chaque matin, dans un bus bondé, une jeune employée de bureau cédait sa place à une vieille dame qu'elle ne connaissait pas, sans jamais y penser deux fois. Ce geste dura des mois, en silence. Un jour, la vieille dame, avant de descendre, lui glissa un mot griffonné : c'était l'adresse d'une association cherchant justement une assistante administrative. La jeune femme y obtint son premier vrai emploi. Elle ne sut jamais si la vieille dame l'avait fait exprès, mais elle continue, encore aujourd'hui, à céder sa place chaque matin." },
+  { 
+  cat:"reel", 
+  title:"LE DJOS QUI VEND GLACE", 
+  text:"À Adjamé, y avait un <span class='rouge'>djos</span> on l'appelait <span class='rouge'>Choco</span>. Chaque matin 5h il pousse son congélateur pour aller vendre glace. <br><br>Les gos passent, les gnambros crient, les gbaka klaxonnent. Mais <span class='rouge'>Choco</span> il est focus. <br><br>Un jour un vieux est venu : 'Mon fils, pourquoi tu souffres comme ça ?' <span class='rouge'>Choco</span> a répondu : 'Vieux, un jour je vais avoir ma propre usine de glace. Pour le moment je grouille.' <br><br>10 ans après, <span class='rouge'>Choco</span> a sa société. Il emploie 50 personnes. <br><br>Morale: Faut pas avoir honte du petit travail. Le travail c'est le travail. C'est en forgeant qu'on devient forgeron." 
+},
+
+  // ================= SPIRITUELLES =================
+  { cat:"spirituelle", title:"La prière sous le manguier", text:"Chaque soir, une vieille femme s'asseyait sous le grand manguier de la cour pour prier, non pas pour demander, mais simplement pour dire merci pour la journée passée. Sa petite-fille, curieuse, lui demanda un jour pourquoi elle ne priait jamais pour obtenir quelque chose. « Parce que j'ai déjà tout reçu, répondit-elle, et que la gratitude ouvre plus de portes que n'importe quelle demande. » Des années plus tard, devenue elle-même grand-mère, la petite-fille s'assoit à son tour sous le même manguier, chaque soir, pour la même prière." },
+  { cat:"spirituelle", title:"Le mendiant et l'ange", text:"On raconte qu'un homme pauvre, assis chaque jour devant l'église, rêvait de rencontrer un ange pour lui demander de l'aide. Une nuit, il vit en songe un vieillard lui dire : « Tu croises un ange chaque matin, mais tu ne l'as jamais regardé. » Le lendemain, il observa attentivement chaque passant : un enfant qui partagea son pain avec lui, une femme qui s'arrêta simplement pour lui parler. Il comprit alors que les anges ne descendent pas toujours du ciel ; parfois, ils marchent simplement à côté de nous, sans se faire remarquer." },
+  { cat:"spirituelle", title:"La lumière dans la case", text:"Pendant une longue coupure d'électricité qui dura plusieurs semaines dans un quartier pauvre, une famille continuait chaque soir d'allumer une petite bougie pour le dîner, non par nécessité, mais pour garder l'habitude de se retrouver ensemble, en silence, avant de manger. Le père expliqua un jour à son fils : « La vraie lumière n'est pas celle qui éclaire la table, mais celle qui nous réunit autour d'elle. » Longtemps après le retour du courant, la famille continua d'éteindre les lumières chaque dimanche soir, pour ce moment-là." },
+  { cat:"spirituelle", title:"Le pardon du forgeron", text:"Un forgeron avait juré de ne plus jamais adresser la parole à son frère qui l'avait trahi des années plus tôt. Un vieux sage du village vint le voir et lui demanda de forger le plus bel objet qu'il pouvait, avec du métal rouillé et abîmé. Le forgeron travailla des jours entiers, et le métal, patiemment chauffé et martelé, devint un magnifique bracelet. « Tu vois, dit le sage, même le métal le plus abîmé peut devenir beau avec de la patience. Il en va de même pour un cœur blessé. » Le forgeron alla voir son frère le soir même." },
+  { cat:"spirituelle", title:"La voix dans le silence", text:"Une femme traversait une période très difficile de sa vie, cherchant sans cesse un signe pour savoir quelle décision prendre. Elle pria longtemps, en vain, espérant une voix claire venue du ciel. Un soir, épuisée, elle s'assit simplement en silence, sans rien demander. C'est alors, dans ce calme, que la réponse lui apparut clairement, non comme une voix extérieure, mais comme une évidence tranquille en elle-même. Elle comprit que parfois, il faut cesser de chercher la réponse au loin pour enfin l'entendre, tout près." },
+  { cat:"spirituelle", title:"L'orpheline et l'étoile", text:"Une petite fille ayant perdu ses deux parents très jeune avait pris l'habitude de choisir chaque soir une étoile différente dans le ciel, et de lui parler comme si c'était l'un d'eux. Les voisins, émus, la laissaient faire sans jamais se moquer. Devenue adulte, elle expliqua : « Je ne crois pas vraiment que mes parents vivaient dans ces étoiles, mais leur parler ainsi m'a appris à ne jamais me sentir totalement seule. » Elle choisit toujours une étoile, aujourd'hui encore, avant de dormir." },
+  { cat:"spirituelle", title:"Le puits de la foi", text:"Pendant une longue sécheresse, tout le village avait cessé de creuser un puits jugé trop profond pour donner de l'eau. Une seule vieille femme continuait chaque matin à y descendre un seau, sans jamais se décourager, malgré les moqueries. Le jour où l'eau jaillit enfin, après des mois d'efforts silencieux, elle ne dit qu'une phrase aux villageois venus se moquer autrefois : « La foi n'est pas de croire que l'eau viendra tout de suite. C'est de continuer à creuser même quand on ne la voit pas encore. »" },
+  { cat:"spirituelle", title:"Le vieux pasteur et la tempête", text:"Un vieux pasteur traversait le fleuve en pirogue avec quelques fidèles quand une tempête soudaine menaça de les faire chavirer. Pendant que tout le monde criait de peur, il resta assis, calme, une main posée sur le bord du bateau. Un jeune homme lui demanda comment il pouvait rester si serein. « Je ne sais pas si nous allons couler ou non, répondit-il, mais je sais que la peur ne rend jamais l'eau plus calme. » La tempête passa quelques minutes plus tard, et cette phrase resta gravée dans la mémoire de tous les passagers." },
+  { cat:"spirituelle", title:"La graine de patience", text:"Un jeune homme impatient demanda un jour à un vieux sage comment obtenir la sagesse plus rapidement. Le sage lui donna une graine et lui dit de la planter, sans jamais creuser la terre pour vérifier si elle poussait. Le jeune homme, chaque jour, dut résister à l'envie de vérifier. Trois mois plus tard, un petit arbre sortit enfin de terre. « La sagesse, dit le vieil homme, pousse exactement de la même façon : en secret, pendant que tu apprends à ne plus tout contrôler. »" },
+  { cat:"spirituelle", title:"Le chant de la veuve", text:"Après la mort de son mari, une femme continua chaque matin à chanter le même chant qu'ils partageaient ensemble depuis trente ans, seule dans sa cuisine. Ses enfants, inquiets, pensaient qu'elle refusait de faire son deuil. Un jour, elle leur expliqua : « Ce n'est pas que je refuse qu'il soit parti. C'est que certaines chansons ne s'arrêtent pas juste parce qu'une des deux voix s'est tue. » Elle chante encore, aujourd'hui, la même mélodie, chaque matin." },
+
+  // ================= MYSTIQUES =================
+  { cat:"mystique", title:"La maison qui bougeait la nuit", text:"Dans un vieux quartier, une maison abandonnée avait la réputation de changer légèrement de position chaque nuit, de quelques centimètres à peine, visibles seulement par ceux qui la photographiaient chaque jour au même endroit. Un photographe passionné décida de percer le mystère et installa une caméra fixe pendant un mois entier. Sur les images, rien ne bougeait jamais. Pourtant, en comparant simplement ses souvenirs à l'œil nu, il jurait toujours voir une différence. Certains disent que ce n'est pas la maison qui bouge, mais le regard de ceux qui la observent trop longtemps." },
+  { cat:"mystique", title:"L'ombre du carrefour", text:"Au carrefour principal d'un village reculé, les habitants évitaient de s'attarder après le coucher du soleil, à cause d'une ombre que l'on disait plus longue que celle de son propriétaire, quelle que soit l'heure. Un jeune sceptique décida un soir de mesurer son ombre exactement à cet endroit. Elle était bien plus longue que prévu, sans qu'aucune explication logique ne soit trouvée. Il ne raconta jamais précisément ce qu'il ressentit cette nuit-là, mais il ne traversa plus jamais ce carrefour après dix-huit heures." },
+  { cat:"mystique", title:"Le miroir de grand-mère", text:"Un vieux miroir ovale trônait dans la chambre de la grand-mère depuis des générations, et personne n'avait le droit de le recouvrir, même la nuit. On disait qu'il gardait le reflet de chaque personne qui s'y était un jour regardée, visible seulement dans un demi-sommeil. Une petite-fille, en pleine insomnie, jura y avoir vu le reflet d'un arrière-grand-père qu'elle n'avait jamais connu, lui souriant doucement avant de disparaître. Elle ne raconta cette histoire qu'une seule fois, des années plus tard, à sa propre fille." },
+  { cat:"mystique", title:"La rivière qui chantait", text:"Les pêcheurs d'un village au bord d'une rivière affirmaient tous avoir entendu, au moins une fois dans leur vie, un chant venu de l'eau elle-même, sans aucune source visible. Ceux qui l'entendaient devenaient, disait-on, particulièrement chanceux dans les mois qui suivaient. Un jeune pêcheur sceptique, qui n'avait jamais rien entendu, décida de passer une nuit entière assis sur la berge, sans bouger. À l'aube, épuisé mais toujours sceptique, il rentra chez lui — pour découvrir que sa femme venait de donner naissance, cette nuit-là même, à des jumeaux en parfaite santé." },
+  { cat:"mystique", title:"Le voyageur sans visage", text:"On racontait qu'un voyageur, apparaissant toujours au crépuscule sur la route principale, demandait simplement son chemin à ceux qu'il croisait, sans jamais montrer clairement son visage, dissimulé sous un large chapeau. Ceux qui lui répondaient avec gentillesse connaissaient, disait-on, une chance particulière dans l'année suivante. Ceux qui l'ignoraient ne remarquaient jamais rien de spécial, ni en bien ni en mal. Personne ne sut jamais s'il s'agissait d'une légende locale ou d'un simple vieil homme timide, mais la coutume de toujours répondre poliment à un inconnu perdura longtemps dans la région." },
+  { cat:"mystique", title:"La forêt aux cent lucioles", text:"Une forêt à la lisière d'un village s'illuminait, une seule nuit par an, de centaines de lucioles formant, disait-on, des motifs qui ressemblaient à des visages familiers pour ceux qui les observaient. Une femme ayant perdu son fils très jeune y retournait chaque année à la même date, certaine d'y revoir, l'espace d'un instant, le contour de son visage dans la lumière. Que ce fût une illusion ou non, elle en revenait chaque fois plus apaisée, prête à affronter une nouvelle année." },
+  { cat:"mystique", title:"Le collier de la femme blanche", text:"Une légende locale racontait qu'une femme vêtue de blanc, aperçue parfois au bord de la route la nuit, cherchait éternellement un collier perdu il y a très longtemps. Ceux qui trouvaient un objet brillant sur cette route étaient invités, par prudence et par respect, à le laisser sur place. Un enfant, ayant un jour ramassé une pièce de monnaie ancienne à cet endroit précis, la reposa doucement après avoir entendu cette histoire de sa grand-mère. Il ne sut jamais si cela avait un lien, mais il jura toujours avoir entendu, ce soir-là, un souffle de soulagement dans le vent." },
+  { cat:"mystique", title:"L'horloge qui remontait le temps", text:"Une vieille horloge, héritée d'un grand-oncle jamais rencontré, avait la particularité de retarder exactement de sept minutes chaque jour, quels que soient les réglages effectués. Une nuit d'orage, la famille remarqua qu'elle s'était brutalement arrêtée à une heure précise — l'heure exacte, découvrirent-ils plus tard, à laquelle cet oncle mystérieux était né, bien des décennies auparavant. Personne ne put jamais la faire redémarrer normalement, mais personne, non plus, n'osa jamais s'en débarrasser." },
+  { cat:"mystique", title:"Le marché des âmes", text:"Une légende urbaine parlait d'un marché nocturne, visible uniquement une fois par génération, où l'on pouvait, disait-on, échanger un vieux souvenir douloureux contre un objet ordinaire. Un vieil homme affirmait s'y être rendu, jeune, et avoir échangé le souvenir d'une dispute jamais résolue avec son père contre un simple bracelet de cuir, qu'il portait encore soixante ans plus tard. Personne ne sut jamais si cette histoire était vraie, mais tous remarquaient qu'il ne parlait jamais de son père avec colère, seulement avec un calme étrange et paisible." },
+  { cat:"mystique", title:"La porte que personne n'ouvrait", text:"Au fond d'une vieille bâtisse familiale se trouvait une porte que personne, depuis trois générations, n'avait jamais ouverte, sans que quiconque ne se souvienne exactement pourquoi. Une jeune fille curieuse décida un jour d'en tourner la poignée. De l'autre côté, elle ne trouva qu'une simple pièce vide, poussiéreuse, avec une fenêtre donnant sur le jardin. Rien de terrifiant, rien de magique. Mais en refermant la porte, elle comprit que certains mystères de famille ne sont parfois que des habitudes de silence, transmises sans qu'on sache vraiment pourquoi elles ont commencé." },
+
+  // ================= DORÉES (contes de sagesse) =================
+  { cat:"doree", title:"Le roi et les trois conseillers", text:"Un roi demanda à ses trois conseillers comment gouverner sagement. Le premier répondit : « Par la force. » Le deuxième : « Par la richesse. » Le troisième resta silencieux plusieurs jours, puis répondit simplement : « En écoutant ceux qui n'osent jamais parler devant vous. » Le roi choisit ce dernier comme premier conseiller, et son royaume connut, dit-on, la paix la plus longue de son histoire." },
+  { cat:"doree", title:"La calebasse fêlée", text:"Un porteur d'eau utilisait deux calebasses, l'une intacte, l'autre fêlée, qui perdait la moitié de son eau en chemin. La calebasse fêlée se sentait honteuse, jusqu'au jour où le porteur lui montra que, grâce à l'eau qu'elle laissait échapper, de magnifiques fleurs poussaient tout le long du chemin, là où la calebasse intacte ne laissait rien pousser. « Ta faille, lui dit-il, a nourri plus de beauté que ta perfection n'aurait jamais pu le faire. »" },
+  { cat:"doree", title:"L'arbre qui donnait sans compter", text:"Un vieux manguier donnait chaque année ses fruits à tout le village, sans distinction entre les riches et les pauvres. Un jeune homme lui demanda un jour pourquoi il ne gardait jamais rien pour lui-même. « Je ne donne pas pour recevoir, répondit l'arbre par la voix du vent dans ses feuilles. Je donne parce que c'est ce que je sais faire de mieux. » Des années plus tard, cet arbre resta le seul du village à n'avoir jamais été abattu, tant chacun lui devait quelque chose." },
+  { cat:"doree", title:"Le voleur repenti", text:"Un voleur, surpris en pleine nuit par le propriétaire d'une maison qu'il cambriolait, s'attendait à être livré à la police. Au lieu de cela, le vieil homme lui offrit du thé et lui demanda simplement : « De quoi as-tu vraiment besoin ? » Touché, le voleur avoua sa misère. Le vieil homme lui proposa un travail dans son champ. Des années plus tard, cet homme devint lui-même connu pour sa générosité envers les plus démunis de son quartier, répétant toujours : « Une seule question sincère peut changer une vie entière. »" },
+  { cat:"doree", title:"Les deux frères et le champ", text:"Deux frères héritèrent d'un champ à partager équitablement. Chaque nuit, en secret, l'aîné, célibataire, déposait discrètement une partie de son grain dans la réserve de son cadet, pensant qu'avec des enfants, celui-ci avait davantage besoin. Le cadet, de son côté, faisait exactement l'inverse, pensant que son frère, seul, méritait davantage de confort. Un soir, ils se croisèrent en pleine nuit, chacun portant un sac de grain vers la maison de l'autre. Ils comprirent alors, en riant, la vraie richesse de leur lien." },
+  { cat:"doree", title:"La fourmi et le grain d'or", text:"Une fourmi trouva un jour un grain de blé si lourd qu'il lui semblait doré, bien plus gros que tout ce qu'elle avait jamais porté. Plutôt que de l'abandonner, elle le poussa patiemment, jour après jour, sans jamais se décourager malgré la distance immense qui la séparait de sa fourmilière. D'autres fourmis, voyant son effort, vinrent l'aider sans qu'elle n'ait rien demandé. « Ce n'est pas la taille du fardeau qui attire l'aide, dit la reine des fourmis en apprenant l'histoire, c'est la persévérance de celui qui le porte. »" },
+  { cat:"doree", title:"Le potier et l'argile impatiente", text:"Une motte d'argile, impatiente de devenir un beau vase, se plaignait sans cesse des mains du potier qui la pressaient, la tournaient et l'écrasaient sans relâche. « Pourquoi me faire tant souffrir ? » demandait-elle. Le potier répondit doucement : « Si je te laisse telle que tu es, tu resteras toujours de la boue informe. C'est justement cette pression qui te donne ta forme. » Une fois cuite et posée au soleil, l'argile devenue vase comprit enfin que chaque pression avait eu un sens." },
+  { cat:"doree", title:"La lampe du sage", text:"Un jeune homme demanda à un sage comment reconnaître la vraie sagesse parmi tant de discours différents. Le sage alluma une lampe et lui dit : « Regarde. Cette lampe n'éclaire jamais elle-même directement, elle éclaire toujours ce qui l'entoure. La vraie sagesse fonctionne de la même façon : tu la reconnais non pas à ce qu'elle dit d'elle-même, mais à la clarté qu'elle apporte autour d'elle. »" },
+  { cat:"doree", title:"Le prix de la vérité", text:"Un marchand honnête refusait toujours de mentir sur la qualité de ses marchandises, même quand cela lui faisait perdre une vente. Ses concurrents, eux, promettaient toujours plus qu'ils ne livraient. Pendant des années, il gagna moins qu'eux. Mais un jour, une grande sécheresse frappa la région, et les clients, méfiants envers tous les autres marchands, vinrent uniquement chez lui, sachant qu'il ne les tromperait jamais, même en temps de crise. « La vérité coûte cher au début, disait-il, mais elle est la seule chose qu'on ne me reprendra jamais. »" },
+  { cat:"doree", title:"Le vieux cordonnier et le roi déguisé", text:"Un roi, voulant connaître la vraie nature de ses sujets, se déguisa en mendiant et alla voir un vieux cordonnier réputé pour sa générosité. Sans un sou pour payer, il demanda si le cordonnier pouvait tout de même réparer ses vieilles sandales. Celui-ci accepta sans hésiter, et lui offrit même un repas. Le lendemain, le roi revint dans ses habits royaux et proposa une récompense. Le cordonnier refusa poliment : « Je vous ai aidé quand j'ai cru que vous n'aviez rien, pas parce que j'espérais que vous ayez tout. » Le roi en fit son plus proche conseiller." }
+];
+
+const tabsEl = document.getElementById('tabs');
+const gridEl = document.getElementById('storyGrid');
+const overlay = document.getElementById('readerOverlay');
+const readerCat = document.getElementById('readerCat');
+const readerTitle = document.getElementById('readerTitle');
+const readerText = document.getElementById('readerText');
+
+let activeCat = 'afrique';
+
+CATEGORIES.forEach(c => {
+  const btn = document.createElement('button');
+  btn.className = 'tab-btn' + (c.key === activeCat ? ' active' : '');
+  btn.textContent = c.label;
+  btn.addEventListener('click', () => {
+    activeCat = c.key;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderGrid();
+  });
+  tabsEl.appendChild(btn);
+});
+
+function renderGrid(){
+  gridEl.innerHTML = '';
+  const stories = STORIES.filter(s => s.cat === activeCat);
+  stories.forEach((s, i) => {
+    const card = document.createElement('div');
+    card.className = 'story-card';
+    const preview = s.text.slice(0, 90) + '…';
+    card.innerHTML = `
+      <div class="story-num">${String(i+1).padStart(2,'0')}</div>
+      <div class="story-title">${s.title}</div>
+      <div class="story-preview">${preview}</div>
+      <div class="read-tag">Lire l'histoire →</div>
+    `;
+    card.addEventListener('click', () => openReader(s));
+    gridEl.appendChild(card);
+  });
+}
+
+function openReader(story){
+  const catLabel = CATEGORIES.find(c => c.key === story.cat).label;
+  readerCat.textContent = catLabel;
+  readerTitle.textContent = story.title;
+  readerText.textContent = story.text;
+  overlay.classList.add('show');
+}
+
+document.getElementById('readerClose').addEventListener('click', () => overlay.classList.remove('show'));
+overlay.addEventListener('click', (e) => { if(e.target === overlay) overlay.classList.remove('show'); });
+
+renderGrid();
+</script>
+
+</body>
+</html>
